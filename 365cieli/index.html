@@ -28,16 +28,22 @@ canvas.trascina{cursor:grabbing}
 .comandi button:disabled{opacity:.3;cursor:default}
 .comandi button:focus-visible,.foto a:focus-visible,.foto button:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
 .comandi .pillola{width:auto;border-radius:22px;padding:0 16px;font-size:14px}.comandi .pillola[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.corrente{position:fixed;right:clamp(16px,4vw,40px);bottom:clamp(16px,4vw,36px);margin:0;text-align:right;font-size:clamp(20px,3vw,30px);line-height:1.3;pointer-events:none;transition:opacity .5s}
+.corrente.via{opacity:0}
+.lingua{position:fixed;top:clamp(14px,3vw,24px);right:clamp(16px,4vw,40px);height:44px;min-width:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.lingua:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
 .aiuto{margin:0 0 0 8px;color:var(--soft);font-size:13px}
 @media (max-width:600px){.aiuto{display:none}.tit small{max-width:46vw;margin-left:auto}.comandi{top:clamp(14px,3vw,24px);bottom:auto}}
 </style>
-<canvas id="c" tabindex="0" aria-label="Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno"></canvas>
-<h1 class="tit entra" id="tit">365 giorni<br>365 cieli<br>365 luoghi<small>2026 · #todaysky · stefano mirti</small></h1>
+<canvas id="c" tabindex="0" data-a="cerchio" aria-label="Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno"></canvas>
+<h1 class="tit entra" id="tit"><span data-t="t1">365 giorni</span><br><span data-t="t2">365 cieli</span><br><span data-t="t3">365 luoghi</span><small>2026 · #todaysky · stefano mirti</small></h1>
+<p class="corrente" id="corrente" aria-hidden="true"><span id="corData"></span><br><span id="corLuogo"></span></p>
+<button class="lingua entra" id="lingua" type="button">EN</button>
 <div class="comandi entra" id="comandi">
-  <button id="piu" type="button" aria-label="Ingrandisci">+</button>
-  <button id="meno" type="button" aria-label="Rimpicciolisci" disabled>−</button>
-  <button id="scritte" class="pillola" type="button" aria-pressed="false">date e luoghi</button>
-  <p class="aiuto">tocca uno spicchio</p>
+  <button id="piu" type="button" data-a="piu" aria-label="Ingrandisci">+</button>
+  <button id="meno" type="button" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button>
+  <button id="scritte" class="pillola" type="button" aria-pressed="false" data-t="scritte">date e luoghi</button>
+  <p class="aiuto" data-t="aiuto">tocca uno spicchio</p>
 </div>
 
 <style>
@@ -57,11 +63,11 @@ canvas.trascina{cursor:grabbing}
 <div class="foto" id="foto" role="dialog" aria-modal="true" aria-label="Il cielo del giorno">
   <figure>
     <a id="fotoLink" href="#" target="_blank" rel="noopener"><img id="fotoImg" alt=""></a>
-    <figcaption><span id="fotoData"></span><br><span id="fotoLuogo"></span><small>tocca la foto per aprirla su instagram ↗</small></figcaption>
+    <figcaption><span id="fotoData"></span><br><span id="fotoLuogo"></span><small data-t="apri">tocca la foto per aprirla su instagram ↗</small></figcaption>
   </figure>
-  <button class="chiudi" id="chiudi" type="button" aria-label="Chiudi">×</button>
-  <button class="prima" id="prima" type="button" aria-label="Giorno prima">‹</button>
-  <button class="dopo" id="dopo" type="button" aria-label="Giorno dopo">›</button>
+  <button class="chiudi" id="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
+  <button class="prima" id="prima" type="button" data-a="prima" aria-label="Giorno prima">‹</button>
+  <button class="dopo" id="dopo" type="button" data-a="dopo" aria-label="Giorno dopo">›</button>
 </div>
 
 <script>
@@ -69,7 +75,25 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
 </script>
 <script>
 {
-  const MESI = ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+  const T = {
+    it: { mesi: ["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"],
+          t1: "365 giorni", t2: "365 cieli", t3: "365 luoghi", scritte: "date e luoghi", aiuto: "tocca uno spicchio",
+          apri: "tocca la foto per aprirla su instagram ↗", piu: "Ingrandisci", meno: "Rimpicciolisci", chiudi: "Chiudi",
+          prima: "Giorno prima", dopo: "Giorno dopo", cerchio: "Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno",
+          alt: (g, m) => `Il cielo del ${g} ${m} 2026`, data: (g, m) => `${g} ${m}`, altra: "EN", nome: "English" },
+    en: { mesi: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+          t1: "365 days", t2: "365 skies", t3: "365 places", scritte: "dates and places", aiuto: "tap a slice",
+          apri: "tap the photo to open it on instagram ↗", piu: "Zoom in", meno: "Zoom out", chiudi: "Close",
+          prima: "Previous day", dopo: "Next day", cerchio: "The circle of the 365 skies of 2026: tap a slice to see that day's sky",
+          alt: (g, m) => `The sky on ${m} ${g}, 2026`, data: (g, m) => `${m} ${g}`, altra: "IT", nome: "Italiano" }
+  };
+  const LUOGHI_EN = { "milano": "milan", "torino": "turin", "roma": "rome", "venezia": "venice", "firenze": "florence",
+    "napoli": "naples", "barcellona": "barcelona", "la maddalena": "la maddalena" };
+  let lg = 'it';
+  try { const v = localStorage.getItem('365cieli-lingua'); lg = v || ((navigator.language || 'it').slice(0, 2) === 'it' ? 'it' : 'en'); } catch (e) {}
+  if (location.hash === '#en' || location.hash === '#it') lg = location.hash.slice(1);
+  const luogo = d => lg === 'en' ? (LUOGHI_EN[DATI.luoghi[d]] || DATI.luoghi[d]) : DATI.luoghi[d];
+  const giornoTesto = (d, corto) => { const [m, gg] = DATI.date[d].split('-').slice(1).map(Number); const nm = T[lg].mesi[m - 1]; return T[lg].data(gg, corto ? nm.slice(0, 3) : nm); };
   const N = DATI.date.length, K = DATI.campioni;
   const raw = atob(DATI.colori), col = new Uint8Array(raw.length);
   for (let i = 0; i < raw.length; i++) col[i] = raw.charCodeAt(i);
@@ -78,7 +102,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   const cv = $('c'), g = cv.getContext('2d');
   const foto = $('foto');
   let W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0;
-  let s = 1, tx = 0, ty = 0, sopra = -1, alfa = 0;
+  let s = 1, tx = 0, ty = 0, sopra = -1, alfa = 1, quanti = 0;
   let grad = null;
 
   const ang = d => -Math.PI / 2 + 2 * Math.PI * d / N;
@@ -129,7 +153,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     g.globalAlpha = alfa;
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     const e = 0.0025, larga = 2 * Math.PI / N * 1.25;
-    for (let d = 0; d < N; d++) {
+    for (let d = 0; d < quanti; d++) {
       if (s > 1 && !visibile(d, ox, oy, r)) continue;
       g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 1, ang(d) - e, ang(d + 1) + e); g.closePath();
       const im = pronto(d);
@@ -153,7 +177,9 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
 
   // date e luoghi sulla corona esterna: crescono con lo zoom
   let scr = 0, scrVoluto = 0;
-  const etich = DATI.date.map((x, d) => { const [m, gg] = x.split('-').slice(1).map(Number); return [`${gg} ${MESI[m - 1].slice(0, 3)}`, DATI.luoghi[d]]; });
+  let etich = [];
+  const rifaiEtichette = () => { etich = DATI.date.map((x, d) => [giornoTesto(d, true), luogo(d)]); };
+  rifaiEtichette();
   function corona(r, ox, oy) {
     const fs = 2 * Math.PI * r / N * 0.72;
     if (fs < 1.2) return;
@@ -205,7 +231,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   $('meno').addEventListener('click', () => zoom(0.5));
   cv.addEventListener('wheel', ev => { ev.preventDefault(); zoom(Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
 
-  const dita = new Map(); let mosso = 0, pinza = 0;
+  const dita = new Map(); let mosso = 0, pinza = 0, appenaFinito = false;
   cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dita.set(ev.pointerId, [ev.clientX, ev.clientY]); mosso = 0; if (dita.size === 2) { const [a, b] = [...dita.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   cv.addEventListener('pointermove', ev => {
     if (!dita.has(ev.pointerId)) {
@@ -224,7 +250,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   const su = ev => {
     if (!dita.has(ev.pointerId)) return;
     dita.delete(ev.pointerId); cv.classList.remove('trascina');
-    if (dita.size === 0 && mosso <= 6 && ev.type === 'pointerup') { const d = giorno(ev.clientX, ev.clientY); if (d >= 0) apri(d); }
+    if (dita.size === 0 && mosso <= 6 && ev.type === 'pointerup' && finito && !appenaFinito) { const d = giorno(ev.clientX, ev.clientY); if (d >= 0) apri(d); }
     if (dita.size < 2) pinza = 0;
   };
   cv.addEventListener('pointerup', su); cv.addEventListener('pointercancel', su);
@@ -237,9 +263,9 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     const [m, gg] = DATI.date[aperto].split('-').slice(1).map(Number);
     const code = DATI.post[aperto];
     $('fotoImg').src = `foto/${DATI.date[aperto]}.jpg`;
-    $('fotoImg').alt = `Il cielo del ${gg} ${MESI[m - 1]} 2026`;
-    $('fotoData').textContent = `${gg} ${MESI[m - 1]}`;
-    $('fotoLuogo').textContent = DATI.luoghi[aperto];
+    $('fotoImg').alt = T[lg].alt(gg, T[lg].mesi[m - 1]);
+    $('fotoData').textContent = giornoTesto(aperto, false);
+    $('fotoLuogo').textContent = luogo(aperto);
     const a = $('fotoLink');
     if (code) { a.href = `https://www.instagram.com/p/${encodeURIComponent(code)}/`; a.removeAttribute('aria-disabled'); }
     else { a.removeAttribute('href'); a.setAttribute('aria-disabled', 'true'); }
@@ -265,16 +291,41 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     else if (ev.key === '-') zoom(0.5);
   });
 
-  // ---- l'arrivo: prima il cerchio, poi la scritta, poi i comandi
-  const t0 = performance.now();
-  function entra(t) {
-    alfa = calmo ? 1 : Math.min(1, (t - t0) / 900);
+  // ---- le due lingue
+  function lingua(l) {
+    lg = l; document.documentElement.lang = l;
+    document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T[l][e.dataset.t]; });
+    document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', T[l][e.dataset.a]); });
+    $('lingua').textContent = T[l].altra; $('lingua').setAttribute('aria-label', T[l].nome);
+    rifaiEtichette();
+    if (aperto >= 0) apri(aperto);
+    if (quanti > 0 && quanti < N) scriviCorrente(quanti - 1);
     disegna();
-    if (alfa < 1) requestAnimationFrame(entra);
   }
-  requestAnimationFrame(entra);
-  setTimeout(() => $('tit').classList.add('su'), calmo ? 0 : 1400);
-  setTimeout(() => $('comandi').classList.add('su'), calmo ? 0 : 2800);
+  $('lingua').addEventListener('click', () => { const l = lg === 'it' ? 'en' : 'it'; try { localStorage.setItem('365cieli-lingua', l); } catch (e) {} lingua(l); });
+
+  // ---- l'arrivo: un cielo alla volta, con la data e il luogo che scorrono; poi la scritta e i comandi
+  const PER_SEC = 20;                            // giorni al secondo: il giro dura poco piu' di 18 secondi
+  let t0 = 0, finito = false;
+  function scriviCorrente(d) { $('corData').textContent = giornoTesto(d, false); $('corLuogo').textContent = luogo(d); }
+  function fine() {
+    if (finito) return; finito = true; quanti = N; disegna();
+    $('corrente').classList.add('via');
+    setTimeout(() => $('tit').classList.add('su'), calmo ? 0 : 500);
+    setTimeout(() => { $('comandi').classList.add('su'); $('lingua').classList.add('su'); }, calmo ? 0 : 1600);
+  }
+  function cresce(t) {
+    if (finito) return;
+    if (!t0) t0 = t;
+    const q = Math.min(N, 1 + Math.floor((t - t0) / 1000 * PER_SEC));
+    if (q !== quanti) { quanti = q; scriviCorrente(q - 1); disegna(); }
+    if (quanti >= N) setTimeout(fine, 700); else requestAnimationFrame(cresce);
+  }
+  lingua(lg);
+  $('lingua').classList.add('su');
+  if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 700);
+  // un tocco durante la crescita la completa subito
+  addEventListener('pointerdown', ev => { if (!finito && ev.target !== $('lingua')) { ev.stopPropagation(); fine(); } }, true);
 
   const ro = new ResizeObserver(misura); ro.observe(document.body);
   const tema = () => disegna();
