@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>365 cieli</title>
 <meta name="claude:search" content="Un cerchio diviso in 365 spicchi, uno per ogni giorno del 2026, ognuno colorato con la foto del cielo di quel giorno. Si può ingrandire il cerchio; toccando uno spicchio compare la foto del cielo con la data e il luogo, e toccando la foto si apre il post su Instagram. Un diario visivo dell'anno, un calendario circolare di cieli.">
+<meta property="og:title" content="365 cieli">
+<meta property="og:description" content="365 giorni, 365 cieli, 365 luoghi: il 2026 di #todaysky in un cerchio. Stefano Mirti.">
+<meta property="og:image" content="https://stefi.online/365cieli/anteprima.jpg">
+<meta property="og:url" content="https://stefi.online/365cieli/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -12,6 +20,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
 .entra{opacity:0;transition:opacity .9s ease}.entra.su{opacity:1}.tit.via,.aiuto.via{opacity:0!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -38,7 +48,7 @@ canvas.trascina{cursor:grabbing}
 <canvas id="c" tabindex="0" data-a="cerchio" aria-label="Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno"></canvas>
 <h1 class="tit entra" id="tit"><span data-t="t1">365 giorni</span><br><span data-t="t2">365 cieli</span><br><span data-t="t3">365 luoghi</span><small>2026 · #todaysky · stefano mirti</small></h1>
 <p class="corrente" id="corrente" aria-hidden="true"><span id="corData"></span><br><span id="corLuogo"></span></p>
-<button class="lingua entra" id="lingua" type="button">EN</button>
+<button class="lingua entra" id="lingua" type="button">en</button>
 <div class="comandi entra" id="comandi">
   <button id="piu" type="button" data-a="piu" aria-label="Ingrandisci">+</button>
   <button id="meno" type="button" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button>
@@ -80,12 +90,12 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           t1: "365 giorni", t2: "365 cieli", t3: "365 luoghi", scritte: "date e luoghi", aiuto: "tocca uno spicchio",
           apri: "tocca la foto per aprirla su instagram ↗", piu: "Ingrandisci", meno: "Rimpicciolisci", chiudi: "Chiudi",
           prima: "Giorno prima", dopo: "Giorno dopo", cerchio: "Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno",
-          alt: (g, m) => `Il cielo del ${g} ${m} 2026`, data: (g, m) => `${g} ${m}`, altra: "EN", nome: "English" },
-    en: { mesi: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+          alt: (g, m) => `Il cielo del ${g} ${m} 2026`, data: (g, m) => `${g} ${m}`, altra: "en", nome: "English" },
+    en: { mesi: ["january","february","march","april","may","june","july","august","september","october","november","december"],
           t1: "365 days", t2: "365 skies", t3: "365 places", scritte: "dates and places", aiuto: "tap a slice",
           apri: "tap the photo to open it on instagram ↗", piu: "Zoom in", meno: "Zoom out", chiudi: "Close",
           prima: "Previous day", dopo: "Next day", cerchio: "The circle of the 365 skies of 2026: tap a slice to see that day's sky",
-          alt: (g, m) => `The sky on ${m} ${g}, 2026`, data: (g, m) => `${m} ${g}`, altra: "IT", nome: "Italiano" }
+          alt: (g, m) => `The sky on ${m} ${g}, 2026`, data: (g, m) => `${m} ${g}`, altra: "it", nome: "Italiano" }
   };
   const LUOGHI_EN = { "milano": "milan", "torino": "turin", "roma": "rome", "venezia": "venice", "firenze": "florence",
     "napoli": "naples", "barcellona": "barcelona", "la maddalena": "la maddalena" };
@@ -125,6 +135,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     const stretto = W < 600;
     R = Math.min(W * (stretto ? 0.40 : 0.36), H * (stretto ? 0.32 : 0.36));
     cx = W / 2; cy = stretto ? H * 0.42 : H / 2;
+    if (Math.abs(2 * R * dpr * 2 - latoBase) > 8 && latoBase < 4096 || !latoBase) rifaiBase();
     limita(); disegna();
   }
 
@@ -136,7 +147,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
 
   // le strisce vere delle foto: 5 immagini, 73 giorni ciascuna, ogni striscia SW x SH, l'alto della foto al centro
   const SW = 36, SH = 2048, PER = 73, atlanti = [];
-  for (let k = 0; k < 5; k++) { const im = new Image(); im.decoding = 'async'; im.onload = () => disegna(); im.src = `strisce-${k}.jpg`; atlanti.push(im); }
+  for (let k = 0; k < 5; k++) { const im = new Image(); im.decoding = 'async'; im.onload = () => { rifaiBase(); disegna(); }; im.src = `strisce-${k}.jpg`; atlanti.push(im); }
   const pronto = d => { const im = atlanti[Math.floor(d / PER)]; return im.complete && im.naturalWidth > 0 ? im : null; };
 
   function visibile(d, ox, oy, r) {             // salta gli spicchi fuori dallo schermo
@@ -145,26 +156,54 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     return Math.max(...xs) >= 0 && Math.min(...xs) <= W && Math.max(...ys) >= 0 && Math.min(...ys) <= H;
   }
 
+  // lo spicchio d, nel cerchio di raggio 1
+  function dipingi(k, d) {
+    const e = 0.0025, larga = 2 * Math.PI / N * 1.25;
+    k.beginPath(); k.moveTo(0, 0); k.arc(0, 0, 1, ang(d) - e, ang(d + 1) + e); k.closePath();
+    const im = pronto(d);
+    if (!im) { k.fillStyle = grad[d]; k.fill(); return; }
+    k.save(); k.clip();
+    k.rotate(ang(d + 0.5) - Math.PI / 2);        // +y verso il bordo: l'alto della foto al centro, il basso sul bordo
+    k.drawImage(im, (d % PER) * SW, 0, SW, SH, -larga / 2, 0, larga, 1);
+    k.restore();
+  }
+
+  // il cerchio intero, dipinto una volta su un'immagine a parte: muoversi e ingrandire restano fluidi anche sul telefono
+  const base = document.createElement('canvas'), bk = base.getContext('2d');
+  let fattiBase = 0, latoBase = 0;
+  function rifaiBase() {
+    latoBase = Math.min(4096, Math.round(2 * R * dpr * 2));
+    base.width = base.height = latoBase; fattiBase = 0;
+    bk.setTransform(latoBase / 2, 0, 0, latoBase / 2, latoBase / 2, latoBase / 2);
+    bk.imageSmoothingEnabled = true; bk.imageSmoothingQuality = 'high';
+  }
+  function completaBase() {
+    if (!grad) gradienti();
+    while (fattiBase < quanti) dipingi(bk, fattiBase++);
+  }
+
+  let mossa = 0;                                 // finche' ci si muove, si usa l'immagine pronta
+  function muovendo() { mossa = performance.now(); clearTimeout(muovendo.t); muovendo.t = setTimeout(disegna, 160); }
+
   function disegna() {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    if (!latoBase) return;
     if (!grad) gradienti();
+    completaBase();
     const r = R * s, ox = cx + tx, oy = cy + ty;
-    g.setTransform(dpr * r, 0, 0, dpr * r, dpr * ox, dpr * oy);
+    const fermo = performance.now() - mossa > 150;
     g.globalAlpha = alfa;
-    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    const e = 0.0025, larga = 2 * Math.PI / N * 1.25;
-    for (let d = 0; d < quanti; d++) {
-      if (s > 1 && !visibile(d, ox, oy, r)) continue;
-      g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 1, ang(d) - e, ang(d + 1) + e); g.closePath();
-      const im = pronto(d);
-      if (!im) { g.fillStyle = grad[d]; g.fill(); continue; }
-      g.save(); g.clip();
-      g.rotate(ang(d + 0.5) - Math.PI / 2);      // +y verso il bordo: l'alto della foto al centro, il basso sul bordo
-      g.drawImage(im, (d % PER) * SW, 0, SW, SH, -larga / 2, 0, larga, 1);
-      g.restore();
+    if (s > 1.6 && fermo && quanti >= N) {      // il dettaglio vero: solo gli spicchi sullo schermo
+      g.setTransform(dpr * r, 0, 0, dpr * r, dpr * ox, dpr * oy);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      for (let d = 0; d < N; d++) if (visibile(d, ox, oy, r)) dipingi(g, d);
+    } else {
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = s > 1.6 ? 'low' : 'high';
+      g.drawImage(base, ox - r, oy - r, 2 * r, 2 * r);
     }
     g.globalAlpha = 1;
-    g.setTransform(dpr, 0, 0, dpr, dpr * (cx + tx), dpr * (cy + ty));
+    g.setTransform(dpr, 0, 0, dpr, dpr * ox, dpr * oy);
     if (scr > 0.01) corona(r, ox, oy);
     g.strokeStyle = ink(); g.globalAlpha = alfa; g.lineWidth = 1.2;      // la tacca sulle ore 12
     g.beginPath(); g.moveTo(0, -r + 6); g.lineTo(0, -r - 12); g.stroke();
@@ -221,6 +260,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
 
   // ---- ingrandire e spostarsi
   function zoom(f, px = cx + tx, py = cy + ty) {
+    muovendo();
     const s2 = Math.max(1, Math.min(24, s * f)), k = s2 / s;
     tx = px - cx - (px - cx - tx) * k; ty = py - cy - (py - cy - ty) * k; s = s2;
     if (s === 1) { tx = 0; ty = 0; }
@@ -231,8 +271,9 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   $('meno').addEventListener('click', () => zoom(0.5));
   cv.addEventListener('wheel', ev => { ev.preventDefault(); zoom(Math.exp(-ev.deltaY * 0.0015), ev.clientX, ev.clientY); }, { passive: false });
 
-  const dita = new Map(); let mosso = 0, pinza = 0, appenaFinito = false;
-  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); dita.set(ev.pointerId, [ev.clientX, ev.clientY]); mosso = 0; if (dita.size === 2) { const [a, b] = [...dita.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  const dita = new Map(); let mosso = 0, pinza = 0, pinzato = false;
+  const soglia = ev => ev.pointerType === 'mouse' ? 6 : 14;
+  cv.addEventListener('pointerdown', ev => { cv.setPointerCapture(ev.pointerId); if (dita.size === 0) pinzato = false; dita.set(ev.pointerId, [ev.clientX, ev.clientY]); mosso = 0; if (dita.size > 1) pinzato = true; if (dita.size === 2) { const [a, b] = [...dita.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
   cv.addEventListener('pointermove', ev => {
     if (!dita.has(ev.pointerId)) {
       if (ev.pointerType === 'mouse') { const d = giorno(ev.clientX, ev.clientY); if (d !== sopra) { sopra = d; disegna(); } }
@@ -245,15 +286,18 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
       pinza = d; mosso = 99; return;
     }
     mosso += Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0);
-    if (mosso > 6 && s > 1) { cv.classList.add('trascina'); tx += ev.clientX - x0; ty += ev.clientY - y0; limita(); disegna(); }
+    if (mosso > soglia(ev) && s > 1) { cv.classList.add('trascina'); muovendo(); tx += ev.clientX - x0; ty += ev.clientY - y0; limita(); disegna(); }
   });
   const su = ev => {
     if (!dita.has(ev.pointerId)) return;
     dita.delete(ev.pointerId); cv.classList.remove('trascina');
-    if (dita.size === 0 && mosso <= 6 && ev.type === 'pointerup' && finito && !appenaFinito) { const d = giorno(ev.clientX, ev.clientY); if (d >= 0) apri(d); }
+    tocco = dita.size === 0 && mosso <= soglia(ev) && ev.type === 'pointerup' && finito && !pinzato;
     if (dita.size < 2) pinza = 0;
   };
-  cv.addEventListener('pointerup', su); cv.addEventListener('pointercancel', su);
+  cv.addEventListener('pointerup', su);
+  // si apre al click, non al pointerup: sul telefono il click che segue il tocco cadrebbe sulla foto appena aperta e la richiuderebbe
+  let tocco = false;
+  cv.addEventListener('click', ev => { if (!tocco) return; tocco = false; const d = giorno(ev.clientX, ev.clientY); if (d >= 0) apri(d); }); cv.addEventListener('pointercancel', su);
   cv.addEventListener('pointerleave', () => { if (sopra >= 0) { sopra = -1; disegna(); } });
 
   // ---- il cielo del giorno
