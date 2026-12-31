@@ -50,27 +50,15 @@ canvas.trascina{cursor:grabbing}
 <p class="consiglio" id="consiglio" data-t="consiglio" aria-live="polite"></p>
 <p class="corrente" id="corrente" aria-hidden="true"><span id="corData"></span><br><span id="corLuogo"></span></p>
 <style>
-.intro{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:22px;text-align:center;background:var(--bg);padding:24px}
-.intro.aperta{display:grid}
-.intro h2{margin:0 0 8px;font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1}
-.intro .con{height:52px;border-radius:26px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 16px/1 Inter,system-ui,sans-serif;padding:0 26px;cursor:pointer}
-.intro .senza{background:none;border:0;color:var(--soft);font:400 14px/1 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
-.intro p{margin:0;color:var(--soft);font-size:13px;max-width:34ch}
-.intro button:focus-visible,.suono:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+.suono:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
 .nota-musica{position:fixed;left:clamp(16px,4vw,40px);bottom:calc(clamp(16px,4vw,36px) + 64px);margin:0;max-width:calc(100vw - 32px);text-align:left;color:var(--soft);font-size:13px;line-height:1.55;pointer-events:none;opacity:0;transition:opacity 1s}
 .nota-musica.su{opacity:1}
-.suono{position:fixed;left:50%;bottom:clamp(16px,4vw,36px);transform:translateX(-50%);height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 13px/1 Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer;display:none}
-.suono.su{display:block}
+.suono{position:fixed;left:50%;bottom:clamp(16px,4vw,36px);transform:translateX(-50%);height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 13px/1 Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
+.suono[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media (max-width:600px){.suono{bottom:auto;top:calc(70px + env(safe-area-inset-top))}.nota-musica{font-size:12px;top:calc(120px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content;text-align:center}}
 </style>
-<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTit">
-  <h2 id="introTit" data-t="t2">365 cieli</h2>
-  <button class="con" id="conMusica" type="button" data-t="conMusica">entra con la musica</button>
-  <button class="senza" id="senzaMusica" type="button" data-t="senzaMusica">senza musica</button>
-  <p data-t="introNota"></p>
-</div>
 <p class="nota-musica" id="notaMusica" aria-live="polite"><span data-t="m1"></span><br><span data-t="m2"></span><br><span data-t="m3"></span></p>
-<button class="suono" id="suono" type="button" data-t="suono">togli la musica</button>
+<button class="suono entra" id="suono" type="button" aria-pressed="false">♪ ascolta con la musica</button>
 <button class="lingua entra" id="lingua" type="button">en</button>
 <div class="comandi entra" id="comandi">
   <button id="piu" type="button" data-a="piu" aria-label="Ingrandisci">+</button>
@@ -169,8 +157,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           altTrame: "Il cerchio dei 365 giorni, ogni spicchio con la trama del suo tipo di cielo",
           sette: ["sereno", "quasi sereno", "poco nuvoloso", "nuvoloso", "molto nuvoloso", "coperto chiaro", "coperto scuro"],
           sep: [".", ","],
-          conMusica: "entra con la musica", senzaMusica: "senza musica", suono: "togli la musica",
-          introNota: "la prima volta il cerchio cresce con la sua musica: ogni cielo suona. alza il volume",
+          suonoSi: "♪ ascolta con la musica", suonoNo: "togli la musica", suonoMuto: "♪ attiva il suono",
           m1: "ogni cielo è una nota: più è sereno, più è alta", m2: "il basso cambia con il paese, un rintocco a ogni viaggio",
           m3: "poi sei note in loop, come in music for airports" },
     en: { mesi: ["january","february","march","april","may","june","july","august","september","october","november","december"],
@@ -188,8 +175,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           altTrame: "The circle of the 365 days, each slice with the pattern of its kind of sky",
           sette: ["clear", "mostly clear", "partly cloudy", "cloudy", "very cloudy", "light overcast", "dark overcast"],
           sep: [",", "."],
-          conMusica: "enter with music", senzaMusica: "without music", suono: "turn off the music",
-          introNota: "the first time, the circle grows with its own music: every sky plays. turn up the volume",
+          suonoSi: "♪ listen with music", suonoNo: "turn off the music", suonoMuto: "♪ turn on the sound",
           m1: "every sky is a note: the clearer, the higher", m2: "the bass follows the country, a chime at every journey",
           m3: "then six notes looping, as in music for airports" }
   };
@@ -499,6 +485,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     $('lingua').textContent = T[l].altra; $('lingua').setAttribute('aria-label', T[l].nome);
     rifaiEtichette();
     if (schedaAperta) riempiSchede();
+    etichettaSuono();
     if (aperto >= 0) apri(aperto);
     if (quanti > 0 && quanti < N) scriviCorrente(quanti - 1);
     disegna();
@@ -508,7 +495,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   // ---- l'arrivo: un cielo alla volta, con la data e il luogo che scorrono; poi la scritta e i comandi
   const PER_SEC = 20;                            // giorni al secondo: il giro dura poco piu' di 18 secondi
   const CON_MUSICA = { passo: 10, inizio: 0.4 };   // con la musica: 10 cieli al secondo, da 0,4 s (musica_cieli.py sito)
-  let t0 = 0, finito = false, musica = null;
+  let t0 = 0, finito = false, musica = null, attesa = 0;   // attesa: da quando il cerchio va a tempo di una musica non ancora partita
   function scriviCorrente(d) { $('corData').textContent = giornoTesto(d, false); $('corLuogo').textContent = luogo(d); }
   function fine() {
     if (finito) return; finito = true; quanti = N; disegna();
@@ -519,42 +506,73 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   function cresce(t) {
     if (finito) return;
     if (!t0) t0 = t;
-    const q = musica ? Math.max(0, Math.min(N, 1 + Math.floor((musica.currentTime - CON_MUSICA.inizio) * CON_MUSICA.passo)))
+    const ora = musica ? (attesa ? (performance.now() - attesa) / 1000 : musica.currentTime) : 0;
+    const q = musica ? Math.max(0, Math.min(N, 1 + Math.floor((ora - CON_MUSICA.inizio) * CON_MUSICA.passo)))
                      : Math.min(N, 1 + Math.floor((t - t0) / 1000 * PER_SEC));
-    if (q !== quanti && q > 0) { quanti = q; scriviCorrente(q - 1); disegna(); }
+    if (q > quanti) { quanti = q; scriviCorrente(q - 1); disegna(); }
     if (quanti >= N) setTimeout(fine, 700); else requestAnimationFrame(cresce);
   }
   lingua(lg);
   $('lingua').classList.add('su');
-  let visto = true;
-  try { visto = !!localStorage.getItem('365cieli-visto'); } catch (e) {}
-  if (location.hash === '#musica') visto = false;
-  const segna = () => { try { localStorage.setItem('365cieli-visto', '1'); } catch (e) {} };
-  function senzaMusica() { $('intro').classList.remove('aperta'); segna(); if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 500); }
+  function etichettaSuono() {
+    const b = $('suono'), muta = musica && attesa;
+    b.textContent = !musica ? T[lg].suonoSi : muta ? T[lg].suonoMuto : T[lg].suonoNo;
+    b.setAttribute('aria-pressed', musica && !muta ? 'true' : 'false');
+  }
   function spegni() {
-    if (musica) { musica.pause(); }
-    $('notaMusica').classList.remove('su'); $('suono').classList.remove('su');
+    if (musica) musica.pause();
+    musica = null; attesa = 0; $('notaMusica').classList.remove('su'); etichettaSuono();
     if (!finito) fine();
-    musica = null;
   }
-  function conMusica() {
-    $('intro').classList.remove('aperta'); segna();
+  function conMusica(arrivo) {                     // il cerchio (ri)parte da zero e cresce con la sua musica
     const a = new Audio('musica.mp3');
-    a.addEventListener('ended', () => { $('notaMusica').classList.remove('su'); $('suono').classList.remove('su'); musica = null; if (!finito) fine(); });
-    a.play().then(() => {
-      musica = a; $('suono').classList.add('su');
-      setTimeout(() => $('notaMusica').classList.add('su'), 1200);
+    a.addEventListener('ended', () => { if (musica === a) spegni(); });
+    const via = () => {
+      if (aperto >= 0) chiudi();
+      chiudiScheda();
+      if (s > 1) zoom(1 / s);
+      musica = a; etichettaSuono();
+      finito = false; quanti = 0; t0 = 0; disegna();
+      $('tit').classList.remove('su'); $('corrente').classList.remove('via');
+      setTimeout(() => { if (musica === a) $('notaMusica').classList.add('su'); }, 1200);
       requestAnimationFrame(cresce);
-    }).catch(() => senzaMusica());                   // se il browser non suona, si entra senza musica
+    };
+    a.play().then(via).catch(() => {
+      if (!arrivo) return;
+      // il browser non suona prima di un tocco: il cerchio parte lo stesso, a tempo, e la musica entra al primo tocco
+      a.preload = 'auto'; a.load(); via(); attesa = performance.now(); etichettaSuono();
+    });
   }
-  if (!visto) { $('intro').classList.add('aperta'); $('conMusica').focus(); }
-  else if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 700);
-  $('conMusica').addEventListener('click', conMusica);
-  $('senzaMusica').addEventListener('click', senzaMusica);
-  $('suono').addEventListener('click', spegni);
+  function sblocca() {
+    if (!musica || !attesa) return;
+    const a = musica, t = (performance.now() - attesa) / 1000;
+    if (a.duration && t > a.duration - 1) { spegni(); return; }
+    const partenza = attesa;
+    try { if (a.readyState >= 1) a.currentTime = t; } catch (e) {}
+    a.play().then(() => {                            // appena suona, la si porta nel punto in cui e' il cerchio
+      if (musica !== a) return;
+      try { a.currentTime = (performance.now() - partenza) / 1000; } catch (e) {}
+      attesa = 0; etichettaSuono();
+    }).catch(() => {});
+  }
+  $('suono').addEventListener('click', () => {
+    if (musica && attesa) sblocca();
+    else if (musica) spegni(); else conMusica(false);
+  });
+  // il primo tocco o tasto, ovunque, fa entrare la musica nel punto giusto
+  const primoTocco = ev => { if (ev.target !== $('suono')) sblocca(); };
+  ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, primoTocco, true));
+  $('suono').classList.add('su');
+  // si parte con la musica la prima volta; dopo, il cerchio cresce in silenzio e la musica è nel bottone
+  let visto = false;
+  try { visto = !!localStorage.getItem('365cieli-visto'); localStorage.setItem('365cieli-visto', '1'); } catch (e) {}
+  if (location.hash === '#musica') visto = false;
+  if (calmo) fine();
+  else if (!visto) conMusica(true);
+  else setTimeout(() => requestAnimationFrame(cresce), 700);
   // un tocco durante la crescita la completa subito (senza musica: con la musica il cerchio la segue fino in fondo)
   addEventListener('pointerdown', ev => {
-    if (finito || musica || $('intro').classList.contains('aperta')) return;
+    if (finito || musica) return;
     if (ev.target === $('lingua') || ev.target === $('suono')) return;
     ev.stopPropagation(); fine();
   }, true);
