@@ -102,7 +102,7 @@ canvas.trascina{cursor:grabbing}
 .scheda .vista.su{border-radius:12px;cursor:grab}.scheda .vista.trascina{cursor:grabbing}
 .scheda .vista svg,.scheda .vista img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
 .scheda .nomi{position:absolute;inset:0;pointer-events:none}
-.scheda .nomi span{position:absolute;white-space:nowrap;font-size:12px;line-height:1;color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;transform:translateY(-50%);transition:opacity .2s}
+.scheda .nomi span{position:absolute;white-space:pre;font-size:12px;line-height:14px;color:var(--ink);text-shadow:0 0 3px #000,0 0 3px #000,0 0 6px #000;transition:opacity .2s}
 .scheda .vista .carica{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;color:var(--soft);font-size:12px;pointer-events:none;transition:opacity .6s}
 .scheda .vista svg *{vector-effect:non-scaling-stroke}
 .scheda .lente{display:flex;gap:8px;justify-content:center}
@@ -487,17 +487,37 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     }
     function scriviNomi() {
       if (!nomi) return;
-      const L = v.clientWidth, presi = [];
-      nomi.punti.forEach(({ p, e }) => {
-        e.textContent = nomeLuogo(p[0]);
-        const px = x + p[1] * L * z + Math.min(p[3] * L * z, 9) + 5, py = y + p[2] * L * z;   // accanto al punto, non oltre il cerchio grande
-        const w = e.offsetWidth || e.textContent.length * 6.5, h = 14;
-        const box = [px - 2, py - h / 2 - 1, px + w + 2, py + h / 2 + 1];
-        const fuori = px > L || px + w < 0 || py < 0 || py > L;
-        const tocca = presi.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]));
-        const vedi = !fuori && !tocca && (z >= 1.5 || presi.length < 3);
-        if (vedi) presi.push(box);
-        e.style.left = px + 'px'; e.style.top = py + 'px'; e.style.opacity = vedi ? 1 : 0;
+      const L = v.clientWidth, presi = [], gruppi = [];
+      // i luoghi troppo vicini per essere separati diventano un'etichetta sola, con i nomi uno sotto l'altro
+      nomi.punti.forEach(o => {
+        const qx = x + o.p[1] * L * z, qy = y + o.p[2] * L * z;
+        const g = gruppi.find(g => Math.hypot(g.qx - qx, g.qy - qy) < 16);
+        if (g) { if (z >= 3) g.nomi.push(nomeLuogo(o.p[0])); g.membri.push(o.p[0]); o.e.style.opacity = 0; }   // da vicino i nomi si impilano; da lontano resta il piu' visitato
+        else gruppi.push({ o, qx, qy, r: Math.min(o.p[3] * L * z, 9), nomi: [nomeLuogo(o.p[0])], membri: [o.p[0]] });
+      });
+      const giorniDi = Object.fromEntries(S.luoghi);
+      gruppi.forEach(g => { g.peso = g.membri.reduce((t, m) => t + giorniDi[m], 0); });
+      gruppi.sort((a, b) => b.peso - a.peso);
+      gruppi.forEach(({ o, qx, qy, r, nomi: n }) => {
+        const e = o.e;
+        e.textContent = n.join('\n');
+        const w = e.offsetWidth || Math.max(...n.map(t => t.length)) * 6.5, h = 14 * n.length;
+        // quattro posti possibili: a destra, a sinistra, sopra, sotto; il primo libero
+        const posti = [[qx + r + 5, qy - h / 2], [qx - r - 5 - w, qy - h / 2], [qx - w / 2, qy - r - 4 - h], [qx - w / 2, qy + r + 4]];
+        let scelto = null;
+        // prima si cerca un posto che non copra altri punti; se non c'e', basta che non copra altri nomi
+        if (z >= 1.5 || presi.length < 3) for (const severo of [true, false]) {
+          for (const [lx, ly] of posti) {
+            const box = [lx - 2, ly - 1, lx + w + 2, ly + h + 1];
+            if (box[0] < 0 || box[2] > L || box[1] < 0 || box[3] > L) continue;
+            if (presi.some(b => !(box[2] < b[0] || box[0] > b[2] || box[3] < b[1] || box[1] > b[3]))) continue;
+            if (severo && gruppi.some(g => g.o !== o && g.qx > box[0] - 4 && g.qx < box[2] + 4 && g.qy > box[1] - 4 && g.qy < box[3] + 4)) continue;
+            scelto = [lx, ly]; presi.push(box); break;
+          }
+          if (scelto) break;
+        }
+        if (scelto) { e.style.left = scelto[0] + 'px'; e.style.top = scelto[1] + 'px'; }
+        e.style.opacity = scelto ? 1 : 0;
       });
     }                     // ingrandimento e spostamento, in pixel della vista
     const dita = new Map(); let pinza = 0, ultimo = 0;
