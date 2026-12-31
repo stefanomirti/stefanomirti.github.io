@@ -540,7 +540,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   }
   function conMusica() {
     $('intro').classList.remove('aperta'); segna();
-    const a = new Audio('musica.m4a');
+    const a = new Audio('musica.mp3');
     a.addEventListener('ended', () => { $('notaMusica').classList.remove('su'); $('suono').classList.remove('su'); musica = null; if (!finito) fine(); });
     a.play().then(() => {
       musica = a; $('suono').classList.add('su');
