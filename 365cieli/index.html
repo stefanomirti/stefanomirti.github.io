@@ -53,12 +53,15 @@ canvas.trascina{cursor:grabbing}
 .suono:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
 .nota-musica{position:fixed;left:clamp(16px,4vw,40px);bottom:calc(clamp(16px,4vw,36px) + 64px);margin:0;max-width:calc(100vw - 32px);text-align:left;color:var(--soft);font-size:13px;line-height:1.55;pointer-events:none;opacity:0;transition:opacity 1s}
 .nota-musica.su{opacity:1}
-.suono{position:fixed;left:50%;bottom:clamp(16px,4vw,36px);transform:translateX(-50%);height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 13px/1 Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer}
-.suono[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media (max-width:600px){.suono{bottom:auto;top:calc(70px + env(safe-area-inset-top))}.nota-musica{font-size:12px;top:calc(120px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content;text-align:center}}
+.suono{position:fixed;top:clamp(14px,3vw,24px);right:calc(clamp(16px,4vw,40px) + 56px);width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.suono svg{width:24px;height:24px;display:block;pointer-events:none}
+.suono[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.suono.attesa{animation:pulsa 1.6s ease-in-out infinite}
+@keyframes pulsa{50%{border-color:var(--ink);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 14%,transparent)}}
+@media (max-width:600px){.suono{right:clamp(16px,4vw,40px);top:calc(clamp(14px,3vw,24px) + 56px)}.nota-musica{font-size:12px;top:calc(120px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content;text-align:center}}
 </style>
 <p class="nota-musica" id="notaMusica" aria-live="polite"><span data-t="m1"></span><br><span data-t="m2"></span><br><span data-t="m3"></span></p>
-<button class="suono entra" id="suono" type="button" aria-pressed="false">♪ ascolta con la musica</button>
+<button class="suono entra" id="suono" type="button" aria-pressed="false" aria-label="Ascolta con la musica"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M7 5.2 20 3v12.4h-1.6V7.1L8.6 8.8v9.1H7z"/><rect x="12.9" y="5.9" width="1.5" height="11.6"/><ellipse cx="5.4" cy="18.2" rx="2.7" ry="2" transform="rotate(-20 5.4 18.2)"/><ellipse cx="11.3" cy="17.8" rx="2.7" ry="2" transform="rotate(-20 11.3 17.8)"/><ellipse cx="17.6" cy="15.9" rx="2.7" ry="2" transform="rotate(-20 17.6 15.9)"/></svg></button>
 <button class="lingua entra" id="lingua" type="button">en</button>
 <div class="comandi entra" id="comandi">
   <button id="piu" type="button" data-a="piu" aria-label="Ingrandisci">+</button>
@@ -95,7 +98,12 @@ canvas.trascina{cursor:grabbing}
 .scheda.aperta{display:block}
 .scheda .dentro{min-height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,1fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(64px,8vh,88px) clamp(20px,5vw,64px) 48px;max-width:1500px;margin:0 auto}
 .scheda figure{margin:0;display:grid;gap:10px;justify-items:center}
-.scheda figure img{display:block;width:min(100%,82vh);height:auto;aspect-ratio:1}
+.scheda .vista{position:relative;width:min(100%,82vh);aspect-ratio:1;overflow:hidden;touch-action:none;cursor:zoom-in;border-radius:50%}
+.scheda .vista.su{border-radius:12px;cursor:grab}.scheda .vista.trascina{cursor:grabbing}
+.scheda .vista img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-select:none}
+.scheda .lente{display:flex;gap:8px;justify-content:center}
+.scheda .lente button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 20px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.scheda .lente button:disabled{opacity:.35;cursor:default}
 .scheda figcaption{color:var(--soft);font-size:13px;text-align:center;max-width:46ch}
 .scheda h2{margin:0 0 6px;font-weight:400;font-size:clamp(26px,3.2vw,36px);line-height:1.2}
 .scheda .numeri{margin:0 0 4px;font-size:15px}
@@ -110,19 +118,19 @@ canvas.trascina{cursor:grabbing}
 .scheda .cieli .barra{flex:1;height:6px;background:color-mix(in srgb,var(--line) 60%,transparent);position:relative;min-width:40px;max-width:160px}
 .scheda .cieli .barra i{position:absolute;inset:0 auto 0 0;background:var(--soft)}
 .scheda .cieli .nome{min-width:9.5em}
-@media (max-width:760px){.scheda .dentro{grid-template-columns:1fr;align-items:start;gap:28px}.scheda figure img{width:min(100%,92vw)}}
+@media (max-width:760px){.scheda .dentro{grid-template-columns:1fr;align-items:start;gap:28px}.scheda .vista{width:min(100%,92vw)}}
 </style>
 <div class="scheda" id="schedaLuoghi" role="dialog" aria-modal="true" aria-labelledby="titLuoghi">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><img class="disegno" src="mappa.png" width="1600" height="1600" alt="" data-a="altMappa"><figcaption data-t="capMappa"></figcaption></figure>
+    <figure><div class="vista"><img class="disegno" src="mappa.svg" width="1600" height="1600" alt="" data-a="altMappa" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capMappa"></figcaption></figure>
     <section><h2 id="titLuoghi"></h2><p class="numeri" id="numLuoghi"></p><p class="nota" data-t="notaLuoghi"></p><ol class="citta" id="listaLuoghi"></ol></section>
   </div>
 </div>
 <div class="scheda" id="schedaTempo" role="dialog" aria-modal="true" aria-labelledby="titTempo">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><img class="disegno" src="trame.png" width="1400" height="1400" alt="" data-a="altTrame"><figcaption data-t="capTrame"></figcaption></figure>
+    <figure><div class="vista"><img class="disegno" src="trame.svg" width="1400" height="1400" alt="" data-a="altTrame" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capTrame"></figcaption></figure>
     <section><h2 id="titTempo" data-t="titTempo"></h2><p class="nota" data-t="notaTempo"></p><ol class="cieli" id="listaTempo"></ol></section>
   </div>
 </div>
@@ -157,7 +165,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           altTrame: "Il cerchio dei 365 giorni, ogni spicchio con la trama del suo tipo di cielo",
           sette: ["sereno", "quasi sereno", "poco nuvoloso", "nuvoloso", "molto nuvoloso", "coperto chiaro", "coperto scuro"],
           sep: [".", ","],
-          suonoSi: "♪ ascolta con la musica", suonoNo: "togli la musica", suonoMuto: "♪ attiva il suono",
+          suonoSi: "ascolta con la musica", suonoNo: "togli la musica", suonoMuto: "attiva il suono",
           m1: "ogni cielo è una nota: più è sereno, più è alta", m2: "il basso cambia con il paese, un rintocco a ogni viaggio",
           m3: "poi sei note in loop, come in music for airports" },
     en: { mesi: ["january","february","march","april","may","june","july","august","september","october","november","december"],
@@ -175,7 +183,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           altTrame: "The circle of the 365 days, each slice with the pattern of its kind of sky",
           sette: ["clear", "mostly clear", "partly cloudy", "cloudy", "very cloudy", "light overcast", "dark overcast"],
           sep: [",", "."],
-          suonoSi: "♪ listen with music", suonoNo: "turn off the music", suonoMuto: "♪ turn on the sound",
+          suonoSi: "listen with music", suonoNo: "turn off the music", suonoMuto: "turn on the sound",
           m1: "every sky is a note: the clearer, the higher", m2: "the bass follows the country, a chime at every journey",
           m3: "then six notes looping, as in music for airports" }
   };
@@ -461,10 +469,55 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
       $('listaTempo').appendChild(li);
     });
   }
+  // lo zoom sui disegni delle schede: rotella, due dita, trascinare, doppio tocco, + e −
+  function lente(v) {
+    const img = v.querySelector('img'), piu = v.parentNode.querySelector('.zp'), meno = v.parentNode.querySelector('.zm');
+    let z = 1, x = 0, y = 0;                     // ingrandimento e spostamento, in pixel della vista
+    const dita = new Map(); let pinza = 0, ultimo = 0;
+    function metti() {
+      const L = v.clientWidth;
+      x = Math.min(0, Math.max(L - L * z, x)); y = Math.min(0, Math.max(L - L * z, y));
+      img.style.width = (100 * z) + '%'; img.style.left = x + 'px'; img.style.top = y + 'px';
+      v.classList.toggle('su', z > 1); meno.disabled = z <= 1; piu.disabled = z >= 12;
+    }
+    function zoomA(f, px, py) {                  // px, py: il punto fermo, relativo alla vista
+      const z2 = Math.max(1, Math.min(12, z * f)), k = z2 / z;
+      x = px - (px - x) * k; y = py - (py - y) * k; z = z2; if (z === 1) { x = 0; y = 0; } metti();
+    }
+    const dentro = ev => { const b = v.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    piu.addEventListener('click', () => zoomA(2, v.clientWidth / 2, v.clientWidth / 2));
+    meno.addEventListener('click', () => zoomA(0.5, v.clientWidth / 2, v.clientWidth / 2));
+    v.addEventListener('wheel', ev => { ev.preventDefault(); const [px, py] = dentro(ev); zoomA(Math.exp(-ev.deltaY * 0.0018), px, py); }, { passive: false });
+    v.addEventListener('pointerdown', ev => {
+      if (ev.target.closest('.lente')) return;
+      v.setPointerCapture(ev.pointerId); dita.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (dita.size === 2) { const [a, b] = [...dita.values()]; pinza = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+      const t = performance.now();
+      if (dita.size === 1 && t - ultimo < 300) { const [px, py] = dentro(ev); zoomA(z > 1 ? 1 / z : 3, px, py); }
+      ultimo = t;
+    });
+    v.addEventListener('pointermove', ev => {
+      if (!dita.has(ev.pointerId)) return;
+      const prec = dita.get(ev.pointerId); dita.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (dita.size === 2) {
+        const [a, b] = [...dita.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), bb = v.getBoundingClientRect();
+        if (pinza) zoomA(d / pinza, (a[0] + b[0]) / 2 - bb.left, (a[1] + b[1]) / 2 - bb.top);
+        pinza = d; return;
+      }
+      if (z > 1) { v.classList.add('trascina'); x += ev.clientX - prec[0]; y += ev.clientY - prec[1]; metti(); }
+    });
+    const su = ev => { dita.delete(ev.pointerId); if (dita.size < 2) pinza = 0; if (!dita.size) v.classList.remove('trascina'); };
+    v.addEventListener('pointerup', su); v.addEventListener('pointercancel', su);
+    addEventListener('resize', metti);
+    return () => { z = 1; x = 0; y = 0; metti(); };
+  }
+  const azzera = {};
+  document.querySelectorAll('.scheda').forEach(sc => { azzera[sc.id] = lente(sc.querySelector('.vista')); });
+
   let schedaAperta = null, primaScheda = null;
   function apriScheda(id) {
     riempiSchede(); primaScheda = document.activeElement;
-    schedaAperta = $(id); schedaAperta.classList.add('aperta'); schedaAperta.scrollTop = 0;
+    schedaAperta = $(id); schedaAperta.classList.add('aperta'); schedaAperta.scrollTop = 0; azzera[id]();
     schedaAperta.querySelector('.chiudi').focus();
   }
   function chiudiScheda() {
@@ -516,8 +569,10 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   $('lingua').classList.add('su');
   function etichettaSuono() {
     const b = $('suono'), muta = musica && attesa;
-    b.textContent = !musica ? T[lg].suonoSi : muta ? T[lg].suonoMuto : T[lg].suonoNo;
+    const testo = !musica ? T[lg].suonoSi : muta ? T[lg].suonoMuto : T[lg].suonoNo;
+    b.setAttribute('aria-label', testo); b.title = testo;
     b.setAttribute('aria-pressed', musica && !muta ? 'true' : 'false');
+    b.classList.toggle('attesa', !!muta);
   }
   function spegni() {
     if (musica) musica.pause();
@@ -532,7 +587,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
       chiudiScheda();
       if (s > 1) zoom(1 / s);
       musica = a; etichettaSuono();
-      finito = false; quanti = 0; t0 = 0; disegna();
+      finito = false; quanti = 0; t0 = 0; rifaiBase(); disegna();
       $('tit').classList.remove('su'); $('corrente').classList.remove('via');
       setTimeout(() => { if (musica === a) $('notaMusica').classList.add('su'); }, 1200);
       requestAnimationFrame(cresce);
@@ -560,7 +615,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     else if (musica) spegni(); else conMusica(false);
   });
   // il primo tocco o tasto, ovunque, fa entrare la musica nel punto giusto
-  const primoTocco = ev => { if (ev.target !== $('suono')) sblocca(); };
+  const primoTocco = ev => { if (!(ev.target.closest && ev.target.closest('#suono'))) sblocca(); };
   ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, primoTocco, true));
   $('suono').classList.add('su');
   // si parte con la musica la prima volta; dopo, il cerchio cresce in silenzio e la musica è nel bottone
@@ -573,7 +628,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   // un tocco durante la crescita la completa subito (senza musica: con la musica il cerchio la segue fino in fondo)
   addEventListener('pointerdown', ev => {
     if (finito || musica) return;
-    if (ev.target === $('lingua') || ev.target === $('suono')) return;
+    if (ev.target.closest && ev.target.closest('#lingua, #suono')) return;
     ev.stopPropagation(); fine();
   }, true);
 
