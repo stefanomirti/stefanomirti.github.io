@@ -100,7 +100,8 @@ canvas.trascina{cursor:grabbing}
 .scheda figure{margin:0;display:grid;gap:10px;justify-items:center}
 .scheda .vista{position:relative;width:min(100%,82vh);aspect-ratio:1;overflow:hidden;touch-action:none;cursor:zoom-in;border-radius:50%}
 .scheda .vista.su{border-radius:12px;cursor:grab}.scheda .vista.trascina{cursor:grabbing}
-.scheda .vista svg{position:absolute;left:0;top:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;pointer-events:none}
+.scheda .vista svg,.scheda .vista img{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;user-select:none;-webkit-user-select:none;pointer-events:none}
+.scheda .vista .carica{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);margin:0;color:var(--soft);font-size:12px;pointer-events:none;transition:opacity .6s}
 .scheda .vista svg *{vector-effect:non-scaling-stroke}
 .scheda .lente{display:flex;gap:8px;justify-content:center}
 .scheda .lente button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 20px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -124,14 +125,14 @@ canvas.trascina{cursor:grabbing}
 <div class="scheda" id="schedaLuoghi" role="dialog" aria-modal="true" aria-labelledby="titLuoghi">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><div class="vista" data-svg="mappa" role="img" data-a="altMappa"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capMappa"></figcaption></figure>
+    <figure><div class="vista" data-svg="mappa" role="img" data-a="altMappa"><img src="mappa-anteprima.png" alt="" width="900" height="900" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capMappa"></figcaption></figure>
     <section><h2 id="titLuoghi"></h2><p class="numeri" id="numLuoghi"></p><p class="nota" data-t="notaLuoghi"></p><ol class="citta" id="listaLuoghi"></ol></section>
   </div>
 </div>
 <div class="scheda" id="schedaTempo" role="dialog" aria-modal="true" aria-labelledby="titTempo">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><div class="vista" data-svg="trame" role="img" data-a="altTrame"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capTrame"></figcaption></figure>
+    <figure><div class="vista" data-svg="trame" role="img" data-a="altTrame"><img src="trame-anteprima.png" alt="" width="900" height="900" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capTrame"></figcaption></figure>
     <section><h2 id="titTempo" data-t="titTempo"></h2><p class="nota" data-t="notaTempo"></p><ol class="cieli" id="listaTempo"></ol></section>
   </div>
 </div>
@@ -165,7 +166,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           capTrame: "ogni spicchio è un giorno, dal 1° gennaio a mezzogiorno in senso orario; la trama è il suo cielo",
           altTrame: "Il cerchio dei 365 giorni, ogni spicchio con la trama del suo tipo di cielo",
           sette: ["sereno", "quasi sereno", "poco nuvoloso", "nuvoloso", "molto nuvoloso", "coperto chiaro", "coperto scuro"],
-          sep: [".", ","],
+          sep: [".", ","], carica: "arriva il dettaglio…",
           suonoSi: "ascolta con la musica", suonoNo: "togli la musica", suonoMuto: "attiva il suono",
           m1: "ogni cielo è una nota: più è sereno, più è alta", m2: "il basso cambia con il paese, un rintocco a ogni viaggio",
           m3: "poi sei note in loop, come in music for airports" },
@@ -183,7 +184,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           capTrame: "each slice is a day, from january 1st at twelve o'clock, clockwise; the pattern is its sky",
           altTrame: "The circle of the 365 days, each slice with the pattern of its kind of sky",
           sette: ["clear", "mostly clear", "partly cloudy", "cloudy", "very cloudy", "light overcast", "dark overcast"],
-          sep: [",", "."],
+          sep: [",", "."], carica: "loading the detail…",
           suonoSi: "listen with music", suonoNo: "turn off the music", suonoMuto: "turn on the sound",
           m1: "every sky is a note: the clearer, the higher", m2: "the bass follows the country, a chime at every journey",
           m3: "then six notes looping, as in music for airports" }
@@ -478,7 +479,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     function metti() {
       const L = v.clientWidth;
       x = Math.min(0, Math.max(L - L * z, x)); y = Math.min(0, Math.max(L - L * z, y));
-      const img = v.querySelector('svg');
+      const img = v.querySelector('svg, img');
       if (img) { img.style.width = img.style.height = (100 * z) + '%'; img.style.left = x + 'px'; img.style.top = y + 'px'; }
       v.classList.toggle('su', z > 1); meno.disabled = z <= 1; piu.disabled = z >= 24;
     }
@@ -517,16 +518,27 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   document.querySelectorAll('.scheda').forEach(sc => { azzera[sc.id] = lente(sc.querySelector('.vista')); });
 
   const disegni = {};
+  const prendi = nome => (disegni[nome] = disegni[nome] || fetch(nome).then(r => { if (!r.ok) throw r.status; return r.text(); }).catch(e => { delete disegni[nome]; throw e; }));
   function caricaDisegno(v) {
     const nome = v.dataset.svg + (lg === 'en' ? '-en' : '') + '.svg';
     if (v.dataset.caricato === nome) return;
     v.dataset.caricato = nome;
-    (disegni[nome] = disegni[nome] || fetch(nome).then(r => r.text())).then(t => {
+    let nota = v.querySelector('.carica');
+    if (!nota) { nota = document.createElement('p'); nota.className = 'carica'; v.appendChild(nota); }
+    nota.textContent = T[lg].carica; nota.style.opacity = 1;
+    prendi(nome).then(t => {
       if (v.dataset.caricato !== nome) return;
-      v.innerHTML = t.replace(/<\?xml[^>]*>/, '');
-      const g = v.querySelector('svg'); g.removeAttribute('width'); g.removeAttribute('height'); g.setAttribute('aria-hidden', 'true');
-      azzera[v.closest('.scheda').id]();
-    });
+      const tmp = document.createElement('div'); tmp.innerHTML = t.replace(/<\?xml[^>]*>/, '');
+      const g = tmp.querySelector('svg'); g.removeAttribute('width'); g.removeAttribute('height'); g.setAttribute('aria-hidden', 'true');
+      const vecchio = v.querySelector('svg, img');
+      g.style.cssText = vecchio ? vecchio.style.cssText : '';
+      if (vecchio) vecchio.replaceWith(g); else v.prepend(g);
+      nota.style.opacity = 0;
+    }).catch(() => { v.dataset.caricato = ''; nota.style.opacity = 0; });
+  }
+  function preparaDisegni() {                      // a cerchio completo, con calma, si scaricano i due disegni
+    const suf = lg === 'en' ? '-en' : '';
+    prendi('mappa' + suf + '.svg').then(() => prendi('trame' + suf + '.svg')).catch(() => {});
   }
   let schedaAperta = null, primaScheda = null;
   function apriScheda(id) {
@@ -570,6 +582,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     $('corrente').classList.add('via');
     setTimeout(() => $('tit').classList.add('su'), calmo ? 0 : 500);
     setTimeout(() => { $('comandi').classList.add('su'); $('lingua').classList.add('su'); $('apriSchede').classList.add('su'); }, calmo ? 0 : 1600);
+    setTimeout(preparaDisegni, 2500);
   }
   function cresce(t) {
     if (finito) return;
