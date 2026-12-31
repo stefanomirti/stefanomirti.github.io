@@ -70,7 +70,7 @@ canvas.trascina{cursor:grabbing}
   <p class="aiuto" data-t="aiuto">tocca uno spicchio</p>
 </div>
 <div class="apri-schede entra" id="apriSchede">
-  <button class="pillola" id="apriLuoghi" type="button" data-t="bLuoghi" aria-haspopup="dialog">luoghi</button>
+  <button class="pillola" id="apriLuoghi" type="button" data-t="bLuoghi" aria-haspopup="dialog">spostamenti</button>
   <button class="pillola" id="apriTempo" type="button" data-t="bTempo" aria-haspopup="dialog">tempo</button>
 </div>
 
@@ -100,7 +100,8 @@ canvas.trascina{cursor:grabbing}
 .scheda figure{margin:0;display:grid;gap:10px;justify-items:center}
 .scheda .vista{position:relative;width:min(100%,82vh);aspect-ratio:1;overflow:hidden;touch-action:none;cursor:zoom-in;border-radius:50%}
 .scheda .vista.su{border-radius:12px;cursor:grab}.scheda .vista.trascina{cursor:grabbing}
-.scheda .vista img{position:absolute;left:0;top:0;width:100%;height:auto;max-width:none;user-select:none;-webkit-user-select:none}
+.scheda .vista svg{position:absolute;left:0;top:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;pointer-events:none}
+.scheda .vista svg *{vector-effect:non-scaling-stroke}
 .scheda .lente{display:flex;gap:8px;justify-content:center}
 .scheda .lente button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 20px/1 Inter,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
 .scheda .lente button:disabled{opacity:.35;cursor:default}
@@ -123,14 +124,14 @@ canvas.trascina{cursor:grabbing}
 <div class="scheda" id="schedaLuoghi" role="dialog" aria-modal="true" aria-labelledby="titLuoghi">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><div class="vista"><img class="disegno" src="mappa.svg" width="1600" height="1600" alt="" data-a="altMappa" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capMappa"></figcaption></figure>
+    <figure><div class="vista" data-svg="mappa" role="img" data-a="altMappa"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capMappa"></figcaption></figure>
     <section><h2 id="titLuoghi"></h2><p class="numeri" id="numLuoghi"></p><p class="nota" data-t="notaLuoghi"></p><ol class="citta" id="listaLuoghi"></ol></section>
   </div>
 </div>
 <div class="scheda" id="schedaTempo" role="dialog" aria-modal="true" aria-labelledby="titTempo">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
   <div class="dentro">
-    <figure><div class="vista"><img class="disegno" src="trame.svg" width="1400" height="1400" alt="" data-a="altTrame" draggable="false"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capTrame"></figcaption></figure>
+    <figure><div class="vista" data-svg="trame" role="img" data-a="altTrame"></div><div class="lente"><button type="button" class="zp" data-a="piu" aria-label="Ingrandisci">+</button><button type="button" class="zm" data-a="meno" aria-label="Rimpicciolisci" disabled>−</button></div><figcaption data-t="capTrame"></figcaption></figure>
     <section><h2 id="titTempo" data-t="titTempo"></h2><p class="nota" data-t="notaTempo"></p><ol class="cieli" id="listaTempo"></ol></section>
   </div>
 </div>
@@ -155,7 +156,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           apri: "tocca la foto per aprirla su instagram ↗", piu: "Ingrandisci", meno: "Rimpicciolisci", chiudi: "Chiudi",
           prima: "Giorno prima", dopo: "Giorno dopo", cerchio: "Il cerchio dei 365 cieli del 2026: tocca uno spicchio per vedere il cielo di quel giorno",
           alt: (g, m) => `Il cielo del ${g} ${m} 2026`, data: (g, m) => `${g} ${m}`, altra: "en", nome: "English",
-          bLuoghi: "luoghi", bTempo: "tempo", luoghiN: n => `${n} luoghi`,
+          bLuoghi: "spostamenti", bTempo: "tempo", luoghiN: n => `${n} luoghi`,
           numeri: (p, m, km, g) => `${p} paesi · ${m} spostamenti · ${km} km · ${g} giri della terra`,
           notaLuoghi: "i chilometri sommano tutti i viaggi; tra europa e thailandia, sempre uno scalo a doha",
           capMappa: "il mondo visto da milano: le distanze sono in scala logaritmica, gli anelli a 100, 1.000 e 10.000 km; i cerchi crescono con i giorni passati in un luogo",
@@ -173,7 +174,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           apri: "tap the photo to open it on instagram ↗", piu: "Zoom in", meno: "Zoom out", chiudi: "Close",
           prima: "Previous day", dopo: "Next day", cerchio: "The circle of the 365 skies of 2026: tap a slice to see that day's sky",
           alt: (g, m) => `The sky on ${m} ${g}, 2026`, data: (g, m) => `${m} ${g}`, altra: "it", nome: "Italiano",
-          bLuoghi: "places", bTempo: "weather", luoghiN: n => `${n} places`,
+          bLuoghi: "journeys", bTempo: "weather", luoghiN: n => `${n} places`,
           numeri: (p, m, km, g) => `${p} countries · ${m} moves · ${km} km · ${g} times around the earth`,
           notaLuoghi: "the kilometres add up every journey; between europe and thailand, always a stopover in doha",
           capMappa: "the world seen from milan: distances on a logarithmic scale, rings at 100, 1,000 and 10,000 km; circles grow with the days spent in a place",
@@ -471,17 +472,18 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   }
   // lo zoom sui disegni delle schede: rotella, due dita, trascinare, doppio tocco, + e −
   function lente(v) {
-    const img = v.querySelector('img'), piu = v.parentNode.querySelector('.zp'), meno = v.parentNode.querySelector('.zm');
+    const piu = v.parentNode.querySelector('.zp'), meno = v.parentNode.querySelector('.zm');
     let z = 1, x = 0, y = 0;                     // ingrandimento e spostamento, in pixel della vista
     const dita = new Map(); let pinza = 0, ultimo = 0;
     function metti() {
       const L = v.clientWidth;
       x = Math.min(0, Math.max(L - L * z, x)); y = Math.min(0, Math.max(L - L * z, y));
-      img.style.width = (100 * z) + '%'; img.style.left = x + 'px'; img.style.top = y + 'px';
-      v.classList.toggle('su', z > 1); meno.disabled = z <= 1; piu.disabled = z >= 12;
+      const img = v.querySelector('svg');
+      if (img) { img.style.width = img.style.height = (100 * z) + '%'; img.style.left = x + 'px'; img.style.top = y + 'px'; }
+      v.classList.toggle('su', z > 1); meno.disabled = z <= 1; piu.disabled = z >= 24;
     }
     function zoomA(f, px, py) {                  // px, py: il punto fermo, relativo alla vista
-      const z2 = Math.max(1, Math.min(12, z * f)), k = z2 / z;
+      const z2 = Math.max(1, Math.min(24, z * f)), k = z2 / z;
       x = px - (px - x) * k; y = py - (py - y) * k; z = z2; if (z === 1) { x = 0; y = 0; } metti();
     }
     const dentro = ev => { const b = v.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
@@ -514,10 +516,23 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   const azzera = {};
   document.querySelectorAll('.scheda').forEach(sc => { azzera[sc.id] = lente(sc.querySelector('.vista')); });
 
+  const disegni = {};
+  function caricaDisegno(v) {
+    const nome = v.dataset.svg + (lg === 'en' ? '-en' : '') + '.svg';
+    if (v.dataset.caricato === nome) return;
+    v.dataset.caricato = nome;
+    (disegni[nome] = disegni[nome] || fetch(nome).then(r => r.text())).then(t => {
+      if (v.dataset.caricato !== nome) return;
+      v.innerHTML = t.replace(/<\?xml[^>]*>/, '');
+      const g = v.querySelector('svg'); g.removeAttribute('width'); g.removeAttribute('height'); g.setAttribute('aria-hidden', 'true');
+      azzera[v.closest('.scheda').id]();
+    });
+  }
   let schedaAperta = null, primaScheda = null;
   function apriScheda(id) {
     riempiSchede(); primaScheda = document.activeElement;
     schedaAperta = $(id); schedaAperta.classList.add('aperta'); schedaAperta.scrollTop = 0; azzera[id]();
+    caricaDisegno(schedaAperta.querySelector('.vista'));
     schedaAperta.querySelector('.chiudi').focus();
   }
   function chiudiScheda() {
@@ -537,7 +552,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     document.querySelectorAll('[data-a]').forEach(e => { e.setAttribute('aria-label', T[l][e.dataset.a]); });
     $('lingua').textContent = T[l].altra; $('lingua').setAttribute('aria-label', T[l].nome);
     rifaiEtichette();
-    if (schedaAperta) riempiSchede();
+    if (schedaAperta) { riempiSchede(); caricaDisegno(schedaAperta.querySelector('.vista')); }
     etichettaSuono();
     if (aperto >= 0) apri(aperto);
     if (quanti > 0 && quanti < N) scriviCorrente(quanti - 1);
@@ -548,7 +563,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   // ---- l'arrivo: un cielo alla volta, con la data e il luogo che scorrono; poi la scritta e i comandi
   const PER_SEC = 20;                            // giorni al secondo: il giro dura poco piu' di 18 secondi
   const CON_MUSICA = { passo: 10, inizio: 0.4 };   // con la musica: 10 cieli al secondo, da 0,4 s (musica_cieli.py sito)
-  let t0 = 0, finito = false, musica = null, attesa = 0;   // attesa: da quando il cerchio va a tempo di una musica non ancora partita
+  let t0 = 0, finito = false, musica = null, attesa = 0, passo = PER_SEC;   // attesa: da quando il cerchio va a tempo di una musica non ancora partita
   function scriviCorrente(d) { $('corData').textContent = giornoTesto(d, false); $('corLuogo').textContent = luogo(d); }
   function fine() {
     if (finito) return; finito = true; quanti = N; disegna();
@@ -561,7 +576,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     if (!t0) t0 = t;
     const ora = musica ? (attesa ? (performance.now() - attesa) / 1000 : musica.currentTime) : 0;
     const q = musica ? Math.max(0, Math.min(N, 1 + Math.floor((ora - CON_MUSICA.inizio) * CON_MUSICA.passo)))
-                     : Math.min(N, 1 + Math.floor((t - t0) / 1000 * PER_SEC));
+                     : Math.min(N, 1 + Math.floor((t - t0) / 1000 * passo));
     if (q > quanti) { quanti = q; scriviCorrente(q - 1); disegna(); }
     if (quanti >= N) setTimeout(fine, 700); else requestAnimationFrame(cresce);
   }
@@ -577,7 +592,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   function spegni() {
     if (musica) musica.pause();
     musica = null; attesa = 0; $('notaMusica').classList.remove('su'); etichettaSuono();
-    if (!finito) fine();
+    if (!finito) { passo = CON_MUSICA.passo; t0 = performance.now() - (quanti - 1) / passo * 1000; }
   }
   function conMusica(arrivo) {                     // la musica: con il cerchio che cresce, o facendolo ricrescere
     const a = new Audio('musica.mp3');
