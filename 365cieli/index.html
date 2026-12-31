@@ -579,7 +579,7 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
     musica = null; attesa = 0; $('notaMusica').classList.remove('su'); etichettaSuono();
     if (!finito) fine();
   }
-  function conMusica(arrivo) {                     // il cerchio (ri)parte da zero e cresce con la sua musica
+  function conMusica(arrivo) {                     // la musica: con il cerchio che cresce, o facendolo ricrescere
     const a = new Audio('musica.mp3');
     a.addEventListener('ended', () => { if (musica === a) spegni(); });
     const via = () => {
@@ -592,7 +592,13 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
       setTimeout(() => { if (musica === a) $('notaMusica').classList.add('su'); }, 1200);
       requestAnimationFrame(cresce);
     };
-    a.play().then(via).catch(() => {
+    // se il cerchio sta ancora crescendo, la musica entra nel giorno in cui e' arrivato; se e' completo, ricresce con lei
+    const entra = () => {
+      try { a.currentTime = CON_MUSICA.inizio + quanti / CON_MUSICA.passo; } catch (e) {}
+      musica = a; etichettaSuono();
+      setTimeout(() => { if (musica === a) $('notaMusica').classList.add('su'); }, 600);
+    };
+    a.play().then(() => (!arrivo && !finito && quanti > 0 ? entra() : via())).catch(() => {
       if (!arrivo) return;
       // il browser non suona prima di un tocco: il cerchio parte lo stesso, a tempo, e la musica entra al primo tocco
       a.preload = 'auto'; a.load(); via(); attesa = performance.now(); etichettaSuono();
