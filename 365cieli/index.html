@@ -16,8 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#111215);--ink:light-dark(#1a1a1f,#ece9e2);--soft:light-dark(#77767c,#8f8e94);--line:light-dark(#1a1a1f33,#ece9e233)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#000;--ink:#f3f1ec;--soft:#8e8d93;--line:#f3f1ec38}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%}
@@ -50,6 +49,28 @@ canvas.trascina{cursor:grabbing}
 <h1 class="tit entra" id="tit"><span data-t="t1">365 giorni</span><br><span data-t="t2">365 cieli</span><br><span data-t="t3">365 luoghi</span><small>2026 · #todaysky · stefano mirti</small></h1>
 <p class="consiglio" id="consiglio" data-t="consiglio" aria-live="polite"></p>
 <p class="corrente" id="corrente" aria-hidden="true"><span id="corData"></span><br><span id="corLuogo"></span></p>
+<style>
+.intro{position:fixed;inset:0;display:none;place-content:center;justify-items:center;gap:22px;text-align:center;background:var(--bg);padding:24px}
+.intro.aperta{display:grid}
+.intro h2{margin:0 0 8px;font-weight:400;font-size:clamp(30px,5vw,48px);line-height:1.1}
+.intro .con{height:52px;border-radius:26px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:400 16px/1 Inter,system-ui,sans-serif;padding:0 26px;cursor:pointer}
+.intro .senza{background:none;border:0;color:var(--soft);font:400 14px/1 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
+.intro p{margin:0;color:var(--soft);font-size:13px;max-width:34ch}
+.intro button:focus-visible,.suono:focus-visible{outline:2px solid var(--soft);outline-offset:3px}
+.nota-musica{position:fixed;left:clamp(16px,4vw,40px);bottom:calc(clamp(16px,4vw,36px) + 64px);margin:0;max-width:calc(100vw - 32px);text-align:left;color:var(--soft);font-size:13px;line-height:1.55;pointer-events:none;opacity:0;transition:opacity 1s}
+.nota-musica.su{opacity:1}
+.suono{position:fixed;left:50%;bottom:clamp(16px,4vw,36px);transform:translateX(-50%);height:40px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 13px/1 Inter,system-ui,sans-serif;padding:0 16px;cursor:pointer;display:none}
+.suono.su{display:block}
+@media (max-width:600px){.suono{bottom:auto;top:calc(70px + env(safe-area-inset-top))}.nota-musica{font-size:12px;top:calc(120px + env(safe-area-inset-top));bottom:auto;left:50%;transform:translateX(-50%);width:max-content;text-align:center}}
+</style>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTit">
+  <h2 id="introTit" data-t="t2">365 cieli</h2>
+  <button class="con" id="conMusica" type="button" data-t="conMusica">entra con la musica</button>
+  <button class="senza" id="senzaMusica" type="button" data-t="senzaMusica">senza musica</button>
+  <p data-t="introNota"></p>
+</div>
+<p class="nota-musica" id="notaMusica" aria-live="polite"><span data-t="m1"></span><br><span data-t="m2"></span><br><span data-t="m3"></span></p>
+<button class="suono" id="suono" type="button" data-t="suono">togli la musica</button>
 <button class="lingua entra" id="lingua" type="button">en</button>
 <div class="comandi entra" id="comandi">
   <button id="piu" type="button" data-a="piu" aria-label="Ingrandisci">+</button>
@@ -103,8 +124,6 @@ canvas.trascina{cursor:grabbing}
 .scheda .cieli .nome{min-width:9.5em}
 @media (max-width:760px){.scheda .dentro{grid-template-columns:1fr;align-items:start;gap:28px}.scheda figure img{width:min(100%,92vw)}}
 @media (max-width:420px){.scheda .citta{columns:1}}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .scheda .disegno{filter:invert(.92) hue-rotate(180deg)}}
-:root[data-theme=dark] .scheda .disegno{filter:invert(.92) hue-rotate(180deg)}
 </style>
 <div class="scheda" id="schedaLuoghi" role="dialog" aria-modal="true" aria-labelledby="titLuoghi">
   <button class="chiudi" type="button" data-a="chiudi" aria-label="Chiudi">×</button>
@@ -150,7 +169,11 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           capTrame: "ogni spicchio è un giorno, dal 1° gennaio a mezzogiorno in senso orario; la trama è il suo cielo",
           altTrame: "Il cerchio dei 365 giorni, ogni spicchio con la trama del suo tipo di cielo",
           sette: ["sereno", "quasi sereno", "poco nuvoloso", "nuvoloso", "molto nuvoloso", "coperto chiaro", "coperto scuro"],
-          sep: [".", ","] },
+          sep: [".", ","],
+          conMusica: "entra con la musica", senzaMusica: "senza musica", suono: "togli la musica",
+          introNota: "la prima volta il cerchio cresce con la sua musica: ogni cielo suona. alza il volume",
+          m1: "ogni cielo è una nota: più è sereno, più è alta", m2: "il basso cambia con il paese, un rintocco a ogni viaggio",
+          m3: "poi sei note in loop, come in music for airports" },
     en: { mesi: ["january","february","march","april","may","june","july","august","september","october","november","december"],
           t1: "365 days", t2: "365 skies", t3: "365 places", scritte: "dates and places", aiuto: "tap a slice", consiglio: "zoom in and twist with two fingers",
           apri: "tap the photo to open it on instagram ↗", piu: "Zoom in", meno: "Zoom out", chiudi: "Close",
@@ -165,7 +188,11 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
           capTrame: "each slice is a day, from january 1st at twelve o'clock, clockwise; the pattern is its sky",
           altTrame: "The circle of the 365 days, each slice with the pattern of its kind of sky",
           sette: ["clear", "mostly clear", "partly cloudy", "cloudy", "very cloudy", "light overcast", "dark overcast"],
-          sep: [",", "."] }
+          sep: [",", "."],
+          conMusica: "enter with music", senzaMusica: "without music", suono: "turn off the music",
+          introNota: "the first time, the circle grows with its own music: every sky plays. turn up the volume",
+          m1: "every sky is a note: the clearer, the higher", m2: "the bass follows the country, a chime at every journey",
+          m3: "then six notes looping, as in music for airports" }
   };
   const LUOGHI_EN = { "milano": "milan", "torino": "turin", "roma": "rome", "venezia": "venice", "firenze": "florence",
     "napoli": "naples", "barcellona": "barcelona", "la maddalena": "la maddalena" };
@@ -481,7 +508,8 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
 
   // ---- l'arrivo: un cielo alla volta, con la data e il luogo che scorrono; poi la scritta e i comandi
   const PER_SEC = 20;                            // giorni al secondo: il giro dura poco piu' di 18 secondi
-  let t0 = 0, finito = false;
+  const CON_MUSICA = { passo: 10, inizio: 0.4 };   // con la musica: 10 cieli al secondo, da 0,4 s (musica_cieli.py sito)
+  let t0 = 0, finito = false, musica = null;
   function scriviCorrente(d) { $('corData').textContent = giornoTesto(d, false); $('corLuogo').textContent = luogo(d); }
   function fine() {
     if (finito) return; finito = true; quanti = N; disegna();
@@ -492,15 +520,45 @@ const DATI = {"campioni":32,"date":["2026-01-01","2026-01-02","2026-01-03","2026
   function cresce(t) {
     if (finito) return;
     if (!t0) t0 = t;
-    const q = Math.min(N, 1 + Math.floor((t - t0) / 1000 * PER_SEC));
-    if (q !== quanti) { quanti = q; scriviCorrente(q - 1); disegna(); }
+    const q = musica ? Math.max(0, Math.min(N, 1 + Math.floor((musica.currentTime - CON_MUSICA.inizio) * CON_MUSICA.passo)))
+                     : Math.min(N, 1 + Math.floor((t - t0) / 1000 * PER_SEC));
+    if (q !== quanti && q > 0) { quanti = q; scriviCorrente(q - 1); disegna(); }
     if (quanti >= N) setTimeout(fine, 700); else requestAnimationFrame(cresce);
   }
   lingua(lg);
   $('lingua').classList.add('su');
-  if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 700);
-  // un tocco durante la crescita la completa subito
-  addEventListener('pointerdown', ev => { if (!finito && ev.target !== $('lingua')) { ev.stopPropagation(); fine(); } }, true);
+  let visto = true;
+  try { visto = !!localStorage.getItem('365cieli-visto'); } catch (e) {}
+  if (location.hash === '#musica') visto = false;
+  const segna = () => { try { localStorage.setItem('365cieli-visto', '1'); } catch (e) {} };
+  function senzaMusica() { $('intro').classList.remove('aperta'); segna(); if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 500); }
+  function spegni() {
+    if (musica) { musica.pause(); }
+    $('notaMusica').classList.remove('su'); $('suono').classList.remove('su');
+    if (!finito) fine();
+    musica = null;
+  }
+  function conMusica() {
+    $('intro').classList.remove('aperta'); segna();
+    const a = new Audio('musica.m4a');
+    a.addEventListener('ended', () => { $('notaMusica').classList.remove('su'); $('suono').classList.remove('su'); musica = null; if (!finito) fine(); });
+    a.play().then(() => {
+      musica = a; $('suono').classList.add('su');
+      setTimeout(() => $('notaMusica').classList.add('su'), 1200);
+      requestAnimationFrame(cresce);
+    }).catch(() => senzaMusica());                   // se il browser non suona, si entra senza musica
+  }
+  if (!visto) { $('intro').classList.add('aperta'); $('conMusica').focus(); }
+  else if (calmo) fine(); else setTimeout(() => requestAnimationFrame(cresce), 700);
+  $('conMusica').addEventListener('click', conMusica);
+  $('senzaMusica').addEventListener('click', senzaMusica);
+  $('suono').addEventListener('click', spegni);
+  // un tocco durante la crescita la completa subito (senza musica: con la musica il cerchio la segue fino in fondo)
+  addEventListener('pointerdown', ev => {
+    if (finito || musica || $('intro').classList.contains('aperta')) return;
+    if (ev.target === $('lingua') || ev.target === $('suono')) return;
+    ev.stopPropagation(); fine();
+  }, true);
 
   const ro = new ResizeObserver(misura); ro.observe(document.body);
   const tema = () => disegna();
